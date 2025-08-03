@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Add New Court Case</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<div class="container mt-5">
+    <h2 class="mb-4 text-center">📝 Add New Case</h2>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="POST" class="card p-4 shadow-sm bg-white">
+        {% csrf_token %}
+
+        <div class="mb-3">
+            <label class="form-label">Case Type</label>
+            <input type="text" name="case_type" class="form-control" required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Case Year</label>
+            <input type="number" name="case_year" class="form-control" required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Case Number</label>
+            <input type="text" name="case_number" class="form-control" required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Petitioner</label>
+            <input type="text" name="petitioner" class="form-control" required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Respondent</label>
+            <input type="text" name="respondent" class="form-control" required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Court Name</label>
+            <input type="text" name="court_name" class="form-control" required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Filing Date</label>
+            <input type="date" name="filing_date" class="form-control" required>
+        </div>
+        <div class="mb-3">
+    <label>Next Hearing Date</label>
+    <input type="date" name="next_hearing_date" class="form-control">
+</div>
+<div class="mb-3">
+    <label>PDF Link (optional)</label>
+    <input type="url" name="pdf_link" class="form-control">
+</div>
+
+
+        <div class="mb-3">
+            <label class="form-label">Status</label>
+            <select name="status" class="form-select" required>
+                <option value="Pending">Pending</option>
+                <option value="Closed">Closed</option>
+            </select>
+        </div>
+
+        <div class="text-end">
+            <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">🔙 Back to Dashboard</a>
+            <button type="submit" class="btn btn-primary">✅ Submit</button>
+        </div>
+    </form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

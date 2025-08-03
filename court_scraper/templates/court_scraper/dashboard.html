@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Court Case Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f8f9fa;
+        }
+
+        .card {
+            margin: 20px auto;
+            padding: 20px;
+            max-width: 100%;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-family: sans-serif;
+            font-weight: bolder;
+        }
+          .form-control.search-input {
+        width: 300px; /* Wider input box */
+        display: inline-block;
+    }
+
+    .table th,
+    .table td {
+        vertical-align: middle !important;
+    }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2 class="text-center mt-4">📄 Court Case Dashboard</h2>
+
+    <!-- Summary -->
+    <div class="row text-center mb-4">
+        <div class="col-md-4 offset-md-4">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Total Cases</h5>
+                    <p class="card-text">{{ cases.paginator.count }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="text-end mb-3">
+        <a href="{% url 'scrape_court_data' %}" class="btn btn-outline-primary me-2">📥 Scrape New Case</a>
+        <a href="{% url 'add_case' %}" class="btn btn-outline-success">📝 Add New Case</a>
+    </div>
+
+    <!-- Flash Messages -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Table Card -->
+    <div class="card">
+        <form method="get" class="mb-3 text-end">
+            <input type="text" name="q" value="{{ query }}" class="form-control search-input" placeholder="🔍 Search case number...">
+
+            <button type="submit" class="btn btn-primary btn-sm ms-2">Search</button>
+        </form>
+
+        <h5 class="card-header bg-primary text-white">Case List</h5>
+        <div class="card-body">
+            <table class="table table-bordered table-hover">
+                <thead class="table-light">
+                <tr>
+                    <th>Case Number</th>
+                    <th>Type</th>
+                    <th>Year</th>
+                    <th>Petitioner</th>
+                    <th>Respondent</th>
+                    <th>Filing Date</th>
+                    <th>Status</th>
+                    <th>Next Hearing</th>
+                    <th>PDF</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for case in cases %}
+                    <tr>
+                        <td>{{ case.case_number }}</td>
+                        <td>{{ case.case_type }}</td>
+                        <td>{{ case.case_year }}</td>
+                        <td>{{ case.petitioner }}</td>
+                        <td>{{ case.respondent }}</td>
+                        <td>{{ case.filing_date|date:"M d, Y" }}</td>
+                        <td>
+                            {% if case.status == 'Pending' %}
+                                <span class="badge bg-warning text-dark">{{ case.status }}</span>
+                            {% else %}
+                                <span class="badge bg-success">{{ case.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if case.next_hearing_date %}
+                                {{ case.next_hearing_date|date:"M d, Y" }}
+                            {% else %}
+                                <span class="text-muted">—</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if case.pdf_link %}
+                                <a href="{{ case.pdf_link }}" target="_blank" class="btn btn-sm btn-outline-secondary">📄 View</a>
+                            {% else %}
+                                <span class="text-muted">N/A</span>
+                            {% endif %}
+                        </td>
+   <td class="text-nowrap">
+    <a href="{% url 'edit_case' case.id %}" class="btn btn-sm btn-outline-primary me-2">✏️ Edit</a>
+    <a href="{% url 'delete_case' case.id %}" class="btn btn-sm btn-outline-danger"
+       onclick="return confirm('Are you sure you want to delete this case?');">🗑️ Delete</a>
+</td>
+
+
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="10" class="text-center text-danger fw-bold">
+                            ❌ No matching court cases found.
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+
+            <!-- Pagination -->
+            {% if cases.has_other_pages %}
+                <nav class="mt-3">
+                    <ul class="pagination justify-content-center">
+                        {% if cases.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ cases.previous_page_number }}{% if query %}&q={{ query }}{% endif %}">« Prev</a>
+                            </li>
+                        {% else %}
+                            <li class="page-item disabled"><span class="page-link">« Prev</span></li>
+                        {% endif %}
+
+                        <li class="page-item active"><span class="page-link">{{ cases.number }}</span></li>
+
+                        {% if cases.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ cases.next_page_number }}{% if query %}&q={{ query }}{% endif %}">Next »</a>
+                            </li>
+                        {% else %}
+                            <li class="page-item disabled"><span class="page-link">Next »</span></li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Alert Auto-close -->
+<script>
+    setTimeout(function () {
+        var alerts = document.querySelectorAll('.alert');
+        alerts.forEach(function (alert) {
+            var bsAlert = bootstrap.Alert.getOrCreateInstance(alert);
+            bsAlert.close();
+        });
+    }, 4000);
+</script>
+</body>
+</html>
